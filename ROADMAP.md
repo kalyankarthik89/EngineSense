@@ -35,21 +35,22 @@ This roadmap defines the phased engineering delivery plan for **EngineSense — 
 
 ---
 
-## Phase 3: Baseline & Ensemble Modeling, Evaluation & Interpretation
+## Phase 3: Baseline & Ensemble Modeling, Evaluation & Interpretation *(Completed)*
 
-- [ ] Train and cross-validate cycle-only and Ridge Regression baselines via 5-fold `GroupKFold`
-- [ ] Train and compare Random Forest and Gradient Boosting regressors using identical engine splits
-- [ ] Compare raw vs. piecewise-capped (`125`) RUL targets and `s6_P15` retention vs. exclusion using CV & endpoint validation
-- [ ] Evaluate with MAE, RMSE, and R², plus multi-cutoff error breakdown across lifecycle stages
-- [ ] Perform feature importance and permutation importance analysis to connect model behavior to physical sensor degradation
-- [ ] Execute single final evaluation on untouched `test_FD001.txt` against `RUL_FD001.txt` and serialize best pipeline to `models/`
+- [x] Train and cross-validate Dummy, cycle-only, and Ridge Regression baselines via 5-fold `GroupKFold` (`src/models.py`, `src/train.py`)
+- [x] Train and compare Random Forest and HistGradientBoosting regressors using identical saved engine folds
+- [x] Run staged ablations: feature engineering (`Exp A`), raw vs. capped `125` RUL (`Exp B`), and `s6_P15` retention vs. exclusion (`Exp C`)
+- [x] Evaluate with MAE, RMSE, R², signed error, NASA PHM asymmetric score (`src/metrics.py`), and multi-cutoff lifecycle breakdown (`src/evaluate.py`)
+- [x] Perform descriptive permutation, sensor-grouped, Ridge coefficient, and Random Forest importance analyses
+- [x] Freeze CV selection, evaluate once on 20 held-out validation endpoints, serialize `models/selected_model.joblib`, execute Notebook 03, and document in `MODEL_TRAINING_REPORT.md`
 
-**Exit Criteria:** Reproducible training script, logged cross-validation vs. endpoint vs. final test metrics, and documented model evaluation report.
+**Exit Criteria:** Reproducible `python -m src.train` CLI, logged CV vs. held-out metrics, executed Notebook 03, passing `pytest` suite, and verified development artifact (`test_FD001.txt` remains isolated).
 
 ---
 
-## Phase 4: Batch Prediction, Streamlit Dashboard & Portfolio Polish
+## Phase 4: Final Test Evaluation, Batch Prediction, Streamlit Dashboard & Portfolio Polish
 
+- [ ] Refit frozen configuration on all `100` official training engines and execute single one-shot evaluation on untouched `test_FD001.txt` vs. `RUL_FD001.txt`
 - [ ] Implement automated batch prediction script/CLI (`src/predict.py`) outputting predicted RUL and health status tiers
 - [ ] Build interactive Streamlit dashboard (`app/streamlit_app.py`) for fleet health overview, engine sensor trajectory inspection, and batch CSV/TXT scoring
 - [ ] Add end-to-end integration tests for batch prediction and artifact loading

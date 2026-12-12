@@ -78,23 +78,57 @@ class TrainFittedSensorSelector(BaseEstimator, TransformerMixin):
 class CausalPreprocessingPipeline(BaseEstimator, TransformerMixin):
     """End-to-end leakage-safe feature selector, causal feature builder, imputer, and optional scaler."""
 
+    VALID_FEATURE_MODES = ("cycle_only", "current_sensors", "full_causal")
+
     def __init__(
         self,
         candidate_sensors: Sequence[str] | None = None,
         constant_std_tol: float = 1e-12,
         near_constant_nunique_tol: int | None = None,
         feature_config: FeatureConfig | None = None,
+        feature_mode: str = "full_causal",
         scale_features: bool = True,
     ) -> None:
         self.candidate_sensors = candidate_sensors
         self.constant_std_tol = constant_std_tol
         self.near_constant_nunique_tol = near_constant_nunique_tol
         self.feature_config = feature_config
+        self.feature_mode = feature_mode
         self.scale_features = scale_features
 
     def _strip_target_columns(self, df: pd.DataFrame) -> pd.DataFrame:
         drop_cols = [c for c in df.columns if c in TARGET_COLUMN_NAMES]
         return df.drop(columns=drop_cols) if drop_cols else df
+
+    def _resolve_feature_config(self) -> FeatureConfig:
+        if self.feature_mode not in self.VALID_FEATURE_MODES:
+            raise ValueError(
+                f"Invalid feature_mode '{self.feature_mode}'; expected one of {self.VALID_FEATURE_MODES}."
+            )
+        base = self.feature_config or FeatureConfig()
+        if self.feature_mode == "cycle_only":
+            return FeatureConfig(
+                rolling_windows=(),
+                rolling_stats=(),
+                lags=(),
+                diffs=(),
+                include_slope=False,
+                slope_window=base.slope_window,
+                include_cycle=True,
+                early_cycle_strategy=base.early_cycle_strategy,
+            )
+        if self.feature_mode == "current_sensors":
+            return FeatureConfig(
+                rolling_windows=(),
+                rolling_stats=(),
+                lags=(),
+                diffs=(),
+                include_slope=False,
+                slope_window=base.slope_window,
+                include_cycle=base.include_cycle,
+                early_cycle_strategy=base.early_cycle_strategy,
+            )
+        return base
 
     def fit(
         self,
@@ -102,17 +136,22 @@ class CausalPreprocessingPipeline(BaseEstimator, TransformerMixin):
         y: pd.Series | np.ndarray | None = None,
     ) -> "CausalPreprocessingPipeline":
         clean_df = self._strip_target_columns(X)
+        self.feature_config_ = self._resolve_feature_config()
 
-        self.selector_ = TrainFittedSensorSelector(
-            candidate_sensors=self.candidate_sensors,
-            constant_std_tol=self.constant_std_tol,
-            near_constant_nunique_tol=self.near_constant_nunique_tol,
-        ).fit(clean_df)
+        if self.feature_mode == "cycle_only":
+            self.selector_: TrainFittedSensorSelector | None = None
+            self.selected_sensors_: list[str] = []
+        else:
+            self.selector_ = TrainFittedSensorSelector(
+                candidate_sensors=self.candidate_sensors,
+                constant_std_tol=self.constant_std_tol,
+                near_constant_nunique_tol=self.near_constant_nunique_tol,
+            ).fit(clean_df)
+            self.selected_sensors_ = list(self.selector_.selected_sensors_)
 
-        self.feature_config_ = self.feature_config or FeatureConfig()
         raw_features, _ = build_causal_features(
             clean_df,
-            sensor_cols=self.selector_.selected_sensors_,
+            sensor_cols=self.selected_sensors_,
             config=self.feature_config_,
         )
 
@@ -137,7 +176,7 @@ class CausalPreprocessingPipeline(BaseEstimator, TransformerMixin):
         clean_df = self._strip_target_columns(X)
         raw_features, metadata_df = build_causal_features(
             clean_df,
-            sensor_cols=self.selector_.selected_sensors_,
+            sensor_cols=self.selected_sensors_,
             config=self.feature_config_,
         )
 

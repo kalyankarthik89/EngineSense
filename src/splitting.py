@@ -145,3 +145,41 @@ def save_split_metadata(
     with path.open("w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=2)
     return path
+
+
+def load_split_metadata(metadata_path: str | Path) -> dict[str, object]:
+    """Load persisted engine split and GroupKFold metadata from JSON."""
+    path = Path(metadata_path)
+    if not path.exists():
+        raise FileNotFoundError(f"Split metadata file not found: {path}")
+    with path.open("r", encoding="utf-8") as fh:
+        payload = json.load(fh)
+    if not isinstance(payload, dict) or "cv_folds_on_train" not in payload:
+        raise ValueError(f"Malformed split metadata JSON at {path}.")
+    return payload
+
+
+def iter_saved_cv_folds(
+    train_df: pd.DataFrame,
+    metadata_path: str | Path,
+) -> Iterator[tuple[int, pd.DataFrame, pd.DataFrame, list[int], list[int]]]:
+    """Yield (fold_idx, fit_df, val_df, fit_ids, val_ids) from saved split metadata."""
+    payload = load_split_metadata(metadata_path)
+    expected_train = sorted(int(x) for x in payload["train_engine_ids"])
+    actual_train = sorted(int(x) for x in train_df["engine_id"].unique())
+    if actual_train != expected_train:
+        raise ValueError(
+            "train_df engine IDs do not match saved split_metadata.json train_engine_ids."
+        )
+
+    for fold_info in payload["cv_folds_on_train"]:
+        fold_idx = int(fold_info["fold"])
+        fit_ids = [int(x) for x in fold_info["fit_engine_ids"]]
+        val_ids = [int(x) for x in fold_info["val_engine_ids"]]
+        if set(fit_ids).intersection(val_ids):
+            raise AssertionError(f"Saved fold {fold_idx} has overlapping engine IDs.")
+
+        fit_df = train_df[train_df["engine_id"].isin(fit_ids)].copy().reset_index(drop=True)
+        val_df = train_df[train_df["engine_id"].isin(val_ids)].copy().reset_index(drop=True)
+        verify_disjoint_engine_groups(fit_df, val_df, f"fold_{fold_idx}_fit", f"fold_{fold_idx}_val")
+        yield fold_idx, fit_df, val_df, fit_ids, val_ids

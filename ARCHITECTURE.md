@@ -18,15 +18,16 @@
 
 ```text
 EngineSense/
-├── app/                      # Streamlit monitoring & batch prediction UI (Phase 4/5)
-├── config/                   # Machine-readable pipeline configuration (pipeline_config.yaml)
+├── app/                      # Streamlit monitoring & batch prediction UI (Phase 4)
+├── config/                   # Pipeline & model configs (pipeline_config.yaml, model_config.yaml)
 ├── data/
 │   ├── raw/                  # Immutable NASA C-MAPSS FD001 text files + provenance
 │   └── processed/            # Reproducible split metadata (split_metadata.json)
-├── models/                   # Serialized trained pipelines & metadata
-├── notebooks/                # Exploratory and preprocessing Jupyter notebooks
+├── models/                   # Serialized development pipeline (selected_model.joblib + metadata)
+├── notebooks/                # Exploratory, preprocessing & modeling Jupyter notebooks
 ├── reports/
-│   └── figures/              # Generated exploratory and diagnostic charts
+│   ├── figures/              # Generated exploratory, preprocessing & diagnostic charts
+│   └── *.csv                 # Reproducible CV, ablation, held-out & importance tables
 ├── src/                      # Reusable, tested Python package modules
 │   ├── schema.py             # Canonical 26-column FD001 schema & sensor metadata
 │   ├── config.py             # YAML configuration loader & root path resolver
@@ -37,10 +38,15 @@ EngineSense/
 │   ├── validation_protocol.py# Deterministic pre-failure endpoint cutoff protocol
 │   ├── features.py           # Strictly causal rolling, lag, diff & slope features
 │   ├── preprocessing.py      # Train-fitted sensor selector, imputer & scaler pipeline
-│   └── prepare_data.py       # End-to-end Phase 2 preparation verification script
-├── tests/                    # Automated pytest unit & causality tests
+│   ├── prepare_data.py       # End-to-end Phase 2 preparation verification script
+│   ├── metrics.py            # Regression metrics & overflow-safe NASA PHM score
+│   ├── models.py             # Reproducible model registry & sklearn Pipeline builder
+│   ├── evaluate.py           # Endpoint evaluation, interpretability & Phase 3 charts
+│   └── train.py              # Staged CV benchmark, ablations, selection & artifact save
+├── tests/                    # Automated pytest unit, causality & modeling tests
 ├── ARCHITECTURE.md           # System design and leakage-prevention specification
 ├── DATASET_REPORT.md         # Empirical findings from FD001 exploration
+├── MODEL_TRAINING_REPORT.md  # Phase 3 CV, ablations & held-out validation report
 ├── PREPROCESSING_REPORT.md   # Phase 2 feature engineering & split documentation
 ├── ROADMAP.md                # Phased project execution plan
 ├── environment.yml           # Conda environment specification
@@ -89,11 +95,12 @@ EngineSense/
      models, unscaled for tree ensembles) with deterministic feature ordering
          │
          ▼
-6. Model Training, Comparison & Endpoint Validation (Phase 3)
-   - Baseline: Linear / Ridge Regression (plus cycle-only baseline comparison)
-   - Non-linear ensembles: Random Forest, Gradient Boosting
-   - Metrics: MAE, RMSE, R² on 5-fold GroupKFold & held-out endpoint cutoffs
-   - Feature importance & residual error analysis across degradation stages
+6. Model Training, Comparison & Endpoint Validation (src/train.py, src/evaluate.py)
+   - Baselines: Dummy (median/mean) & Cycle-Only Linear Regression
+   - Regularized & Ensemble Models: Ridge, Random Forest, HistGradientBoosting
+   - Staged CV & Ablations: Feature modes, Raw vs. Capped (125) RUL, Near-constant sensor
+   - Metrics: MAE, RMSE, R², signed error & NASA PHM asymmetric score on 5-fold GroupKFold
+   - Frozen selection evaluated once on 20 held-out endpoints & serialized to models/
          │
          ▼
 7. Final Evaluation, Batch Scoring & Dashboard

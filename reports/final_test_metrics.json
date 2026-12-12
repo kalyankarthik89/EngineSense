@@ -1,0 +1,143 @@
+{
+  "evaluation_scope": "Official NASA C-MAPSS test_FD001.txt vs. RUL_FD001.txt (100 endpoints)",
+  "model_name": "hgb_lr008_it150_l15_reg10__capped125",
+  "artifact_version": "1.0.0",
+  "test_dataset": {
+    "n_engines": 100,
+    "n_rows": 13096
+  },
+  "inference_runtime_sec": 1.190790042000117,
+  "official_raw_rul_metrics": {
+    "n_samples": 100,
+    "mae": 12.543406020572103,
+    "median_ae": 9.313241960263184,
+    "rmse": 17.172140527008608,
+    "r2": 0.8292387506970234,
+    "mean_signed_error": 0.5561877668628027,
+    "overestimation_rate": 0.59,
+    "underestimation_rate": 0.41,
+    "exact_rate": 0.0,
+    "nasa_score_total": 517.4665456930228,
+    "nasa_score_mean": 5.174665456930228,
+    "nasa_overflow_clipped": 0
+  },
+  "secondary_capped_125_reference_metrics": {
+    "n_samples": 100,
+    "mae": 11.473406020572105,
+    "median_ae": 8.13770198048016,
+    "rmse": 16.04778882561038,
+    "r2": 0.8396308996904257,
+    "mean_signed_error": 1.6261877668628026,
+    "overestimation_rate": 0.59,
+    "underestimation_rate": 0.41,
+    "exact_rate": 0.0,
+    "nasa_score_total": 470.24457361360527,
+    "nasa_score_mean": 4.7024457361360525,
+    "nasa_overflow_clipped": 0
+  },
+  "demonstration_health_category_counts": {
+    "Healthy": 65,
+    "Critical": 19,
+    "Watch": 16
+  },
+  "baseline_comparison": [
+    {
+      "model_name": "Dummy Median (100-engine refit, raw RUL)",
+      "n_samples": 100,
+      "mae": 39.08,
+      "median_ae": 29.5,
+      "rmse": 49.81987555183172,
+      "r2": -0.4372943967512084,
+      "mean_signed_error": 27.48,
+      "overestimation_rate": 0.67,
+      "underestimation_rate": 0.32,
+      "exact_rate": 0.01,
+      "nasa_score_total": 166570.54261288798,
+      "nasa_score_mean": 1665.7054261288797,
+      "nasa_overflow_clipped": 0,
+      "final_model_relative_mae_reduction_pct": 67.90325992688817
+    },
+    {
+      "model_name": "Cycle-Only Linear (100-engine refit, raw RUL)",
+      "n_samples": 100,
+      "mae": 33.45750200262759,
+      "median_ae": 31.30038728954524,
+      "rmse": 39.30986559849255,
+      "r2": 0.10516374057916811,
+      "mean_signed_error": 16.330201306749764,
+      "overestimation_rate": 0.72,
+      "underestimation_rate": 0.28,
+      "exact_rate": 0.0,
+      "nasa_score_total": 17239.68325010189,
+      "nasa_score_mean": 172.3968325010189,
+      "nasa_overflow_clipped": 0,
+      "final_model_relative_mae_reduction_pct": 62.50943653956292
+    },
+    {
+      "model_name": "hgb_lr008_it150_l15_reg10__capped125 (Final)",
+      "n_samples": 100,
+      "mae": 12.543406020572103,
+      "median_ae": 9.313241960263184,
+      "rmse": 17.172140527008608,
+      "r2": 0.8292387506970234,
+      "mean_signed_error": 0.5561877668628027,
+      "overestimation_rate": 0.59,
+      "underestimation_rate": 0.41,
+      "exact_rate": 0.0,
+      "nasa_score_total": 517.4665456930228,
+      "nasa_score_mean": 5.174665456930228,
+      "nasa_overflow_clipped": 0,
+      "final_model_relative_mae_reduction_pct": 0.0
+    }
+  ],
+  "rul_band_breakdown": [
+    {
+      "rul_band": "0-30 cycles",
+      "n_engines": 25,
+      "mae": 6.492741945161031,
+      "median_ae": 3.670897773912139,
+      "rmse": 10.391442446397003,
+      "mean_signed_error": 3.8744719745356564,
+      "overestimation_rate": 0.68,
+      "underestimation_rate": 0.32,
+      "nasa_score_total": 55.684326163919515,
+      "nasa_score_mean": 2.2273730465567807
+    },
+    {
+      "rul_band": "31-60 cycles",
+      "n_engines": 14,
+      "mae": 10.854019802461666,
+      "median_ae": 8.104264911689665,
+      "rmse": 14.59489530890625,
+      "mean_signed_error": 7.943012554668612,
+      "overestimation_rate": 0.7142857142857143,
+      "underestimation_rate": 0.2857142857142857,
+      "nasa_score_total": 61.015997010661685,
+      "nasa_score_mean": 4.358285500761549
+    },
+    {
+      "rul_band": "61-100 cycles",
+      "n_engines": 28,
+      "mae": 13.668585727926569,
+      "median_ae": 9.675248454209672,
+      "rmse": 17.485752330466408,
+      "mean_signed_error": 6.255630109877073,
+      "overestimation_rate": 0.6785714285714286,
+      "underestimation_rate": 0.32142857142857145,
+      "nasa_score_total": 159.2755892226359,
+      "nasa_score_mean": 5.688413900808425
+    },
+    {
+      "rul_band": ">100 cycles",
+      "n_engines": 33,
+      "mae": 16.889253812478103,
+      "median_ae": 15.012029522847783,
+      "rmse": 21.49382757781168,
+      "mean_signed_error": -9.927358833909995,
+      "overestimation_rate": 0.3939393939393939,
+      "underestimation_rate": 0.6060606060606061,
+      "nasa_score_total": 241.4906332958057,
+      "nasa_score_mean": 7.317897978660779
+    }
+  ]
+}

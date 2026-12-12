@@ -3,7 +3,12 @@
 from __future__ import annotations
 
 import numpy as np
-from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
+from sklearn.metrics import (
+    mean_absolute_error,
+    median_absolute_error,
+    r2_score,
+    root_mean_squared_error,
+)
 
 MAX_SAFE_EXPONENT = 700.0
 
@@ -65,6 +70,7 @@ def compute_regression_metrics(
 
     signed_error = yp - yt
     mae = float(mean_absolute_error(yt, yp))
+    median_ae = float(median_absolute_error(yt, yp))
     rmse = float(root_mean_squared_error(yt, yp))
     r2 = float(r2_score(yt, yp)) if yt.size >= 2 else float("nan")
     nasa_total, nasa_mean, n_clipped = compute_nasa_phm_score(yt, yp)
@@ -72,11 +78,13 @@ def compute_regression_metrics(
     return {
         "n_samples": int(yt.size),
         "mae": mae,
+        "median_ae": median_ae,
         "rmse": rmse,
         "r2": r2,
         "mean_signed_error": float(np.mean(signed_error)),
         "overestimation_rate": float(np.mean(signed_error > 0.0)),
         "underestimation_rate": float(np.mean(signed_error < 0.0)),
+        "exact_rate": float(np.mean(signed_error == 0.0)),
         "nasa_score_total": nasa_total,
         "nasa_score_mean": nasa_mean,
         "nasa_overflow_clipped": n_clipped,

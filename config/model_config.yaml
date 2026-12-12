@@ -63,3 +63,33 @@ artifacts:
   ablation_results_csv: "reports/ablation_results.csv"
   validation_predictions_csv: "reports/validation_predictions.csv"
   validation_multi_cutoff_csv: "reports/validation_multi_cutoff_metrics.csv"
+
+final_evaluation:
+  artifact_version: "1.0.0"
+  selected_experiment_name: "hgb_lr008_it150_l15_reg10__capped125"
+  final_model_path: "models/final_model.joblib"
+  final_model_metadata_path: "models/final_model_metadata.json"
+  final_dummy_baseline_path: "models/final_dummy_median.joblib"
+  final_cycle_baseline_path: "models/final_cycle_only.joblib"
+  baseline_policies:
+    dummy_median:
+      training_target: "RUL_raw"
+      clip_non_negative: true
+    cycle_only_linear:
+      training_target: "RUL_raw"
+      clip_non_negative: true
+  rul_bands:
+    - {label: "0-30 cycles", min_rul: 0, max_rul: 30}
+    - {label: "31-60 cycles", min_rul: 31, max_rul: 60}
+    - {label: "61-100 cycles", min_rul: 61, max_rul: 100}
+    - {label: ">100 cycles", min_rul: 101, max_rul: null}
+  final_test_metrics_json: "reports/final_test_metrics.json"
+  final_test_predictions_csv: "reports/final_test_predictions.csv"
+  final_baseline_comparison_csv: "reports/final_baseline_comparison.csv"
+  final_rul_band_metrics_csv: "reports/final_rul_band_metrics.csv"
+  batch_predictions_csv: "reports/batch_predictions.csv"
+
+health_categories:
+  note: "Demonstration prediction categories only; not certified engineering health states or safety thresholds."
+  critical_max_rul: 30.0
+  watch_max_rul: 60.0

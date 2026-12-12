@@ -18,16 +18,16 @@
 
 ```text
 EngineSense/
-├── app/                      # Streamlit monitoring & batch prediction UI (Phase 4)
+├── app/                      # Streamlit monitoring & batch prediction UI (Phase 5)
 ├── config/                   # Pipeline & model configs (pipeline_config.yaml, model_config.yaml)
 ├── data/
 │   ├── raw/                  # Immutable NASA C-MAPSS FD001 text files + provenance
 │   └── processed/            # Reproducible split metadata (split_metadata.json)
-├── models/                   # Serialized development pipeline (selected_model.joblib + metadata)
-├── notebooks/                # Exploratory, preprocessing & modeling Jupyter notebooks
+├── models/                   # Development (80-eng) & final (100-eng) artifacts + metadata
+├── notebooks/                # Exploratory, preprocessing, modeling & evaluation notebooks
 ├── reports/
-│   ├── figures/              # Generated exploratory, preprocessing & diagnostic charts
-│   └── *.csv                 # Reproducible CV, ablation, held-out & importance tables
+│   ├── figures/              # Generated exploratory, diagnostic & official test charts
+│   └── *.csv / *.json        # CV, ablation, held-out, official test & batch reports
 ├── src/                      # Reusable, tested Python package modules
 │   ├── schema.py             # Canonical 26-column FD001 schema & sensor metadata
 │   ├── config.py             # YAML configuration loader & root path resolver
@@ -42,10 +42,14 @@ EngineSense/
 │   ├── metrics.py            # Regression metrics & overflow-safe NASA PHM score
 │   ├── models.py             # Reproducible model registry & sklearn Pipeline builder
 │   ├── evaluate.py           # Endpoint evaluation, interpretability & Phase 3 charts
-│   └── train.py              # Staged CV benchmark, ablations, selection & artifact save
-├── tests/                    # Automated pytest unit, causality & modeling tests
+│   ├── train.py              # Staged CV benchmark, ablations, selection & dev save
+│   ├── final_train.py        # Final 100-engine refit of frozen model & baselines
+│   ├── final_evaluate.py     # One-shot official test evaluation & Phase 4 charts
+│   └── predict.py            # Trusted inference module, health tiers & batch CLI
+├── tests/                    # Automated pytest unit, causality, modeling & inference tests
 ├── ARCHITECTURE.md           # System design and leakage-prevention specification
 ├── DATASET_REPORT.md         # Empirical findings from FD001 exploration
+├── FINAL_EVALUATION_REPORT.md# Phase 4 official test evaluation & inference report
 ├── MODEL_TRAINING_REPORT.md  # Phase 3 CV, ablations & held-out validation report
 ├── PREPROCESSING_REPORT.md   # Phase 2 feature engineering & split documentation
 ├── ROADMAP.md                # Phased project execution plan
@@ -103,9 +107,15 @@ EngineSense/
    - Frozen selection evaluated once on 20 held-out endpoints & serialized to models/
          │
          ▼
-7. Final Evaluation, Batch Scoring & Dashboard
-   - Evaluate final selected pipeline once on `test_FD001.txt` vs `RUL_FD001.txt`
-   - Batch inference CLI/module + Streamlit dashboard for fleet health & engine drill-down
+7. Final Refit, Official Test Evaluation & Batch Inference (src/final_train.py, src/final_evaluate.py, src/predict.py)
+   - Refit frozen model & baselines on all 100 official training engines (`final_model.joblib`)
+   - Evaluate once on untouched `test_FD001.txt` vs `RUL_FD001.txt` (100 endpoints)
+   - Label-free batch & single-engine inference CLI supporting .txt and .csv with
+     trusted artifact loading and demonstration health-status thresholds
+         │
+         ▼
+8. Interactive Dashboard & Portfolio Polish (Phase 5)
+   - Streamlit dashboard for fleet health overview & engine trajectory inspection
 ```
 
 ---

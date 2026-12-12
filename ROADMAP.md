@@ -48,11 +48,20 @@ This roadmap defines the phased engineering delivery plan for **EngineSense — 
 
 ---
 
-## Phase 4: Final Test Evaluation, Batch Prediction, Streamlit Dashboard & Portfolio Polish
+## Phase 4: Final Model Evaluation, Reproducible Inference & Batch Prediction *(Completed)*
 
-- [ ] Refit frozen configuration on all `100` official training engines and execute single one-shot evaluation on untouched `test_FD001.txt` vs. `RUL_FD001.txt`
-- [ ] Implement automated batch prediction script/CLI (`src/predict.py`) outputting predicted RUL and health status tiers
+- [x] Preserve 80-engine development artifacts and refit frozen model + baselines on all `100` official training engines (`src/final_train.py`)
+- [x] Execute one-shot official evaluation on `test_FD001.txt` vs. `RUL_FD001.txt`, baseline comparisons, and true-RUL band analysis (`src/final_evaluate.py`)
+- [x] Implement trusted inference module, demonstration health categories, and CSV/JSON batch CLI (`src/predict.py`)
+- [x] Generate official test visualizations (`19_`–`25_`), execute `notebooks/04_final_evaluation_and_inference.ipynb`, pass integration tests, and document in `FINAL_EVALUATION_REPORT.md`
+
+**Exit Criteria:** Verified `final_model.joblib`, exact equality between batch CLI and evaluation outputs, executed Notebook 04, and full `pytest` pass.
+
+---
+
+## Phase 5: Streamlit Dashboard & Portfolio Polish
+
 - [ ] Build interactive Streamlit dashboard (`app/streamlit_app.py`) for fleet health overview, engine sensor trajectory inspection, and batch CSV/TXT scoring
-- [ ] Add end-to-end integration tests for batch prediction and artifact loading
-- [ ] Author interview-ready `README.md` with architecture diagram, key metrics, usage instructions, and domain disclaimer
+- [ ] Add dashboard integration/smoke tests
+- [ ] Author interview-ready `README.md` with architecture diagram, key metrics, usage instructions, and domain/safety disclaimers
 - [ ] *(Optional, if MATLAB access is available)* Add and verify MATLAB analytical script(s) for sensor trend / degradation diagnostics

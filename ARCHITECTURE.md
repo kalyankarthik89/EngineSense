@@ -18,6 +18,7 @@
 
 ```text
 EngineSense/
+├── .github/workflows/ci.yml  # Two-stage GitHub Actions CI workflow
 ├── .streamlit/               # Streamlit navy/slate theme & minimal toolbar config
 ├── app/                      # Streamlit monitoring & batch prediction UI
 │   ├── streamlit_app.py      # Main multipage dashboard entrypoint
@@ -35,6 +36,8 @@ EngineSense/
 ├── reports/
 │   ├── figures/              # Generated exploratory, diagnostic & official test charts
 │   └── *.csv / *.json        # CV, ablation, held-out, official test & batch reports
+├── scripts/
+│   └── download_dataset.py   # Checksum-verified official NASA FD001 downloader
 ├── src/                      # Reusable, tested Python package modules
 │   ├── schema.py             # Canonical 26-column FD001 schema & sensor metadata
 │   ├── config.py             # YAML configuration loader & root path resolver
@@ -57,13 +60,19 @@ EngineSense/
 ├── ARCHITECTURE.md           # System design and leakage-prevention specification
 ├── DASHBOARD_REPORT.md       # Phase 5 Streamlit dashboard & browser QA report
 ├── DATASET_REPORT.md         # Empirical findings from FD001 exploration
+├── DEMO_SCRIPT.md            # 90-second portfolio demonstration walkthrough
 ├── FINAL_EVALUATION_REPORT.md# Phase 4 official test evaluation & inference report
+├── INTERVIEW_GUIDE.md        # 22 project-specific technical interview Q&As
+├── MODEL_CARD.md             # Model details, benchmarks & safety constraints
 ├── MODEL_TRAINING_REPORT.md  # Phase 3 CV, ablations & held-out validation report
+├── Makefile                  # One-command setup, training, testing & dashboard targets
 ├── PREPROCESSING_REPORT.md   # Phase 2 feature engineering & split documentation
 ├── README.md                 # Portfolio overview, metrics, screenshots & setup guide
+├── RELEASE_REPORT.md         # Phase 6 audit, fresh-clone & CI verification report
 ├── ROADMAP.md                # Phased project execution plan
 ├── environment.yml           # Conda environment specification
-└── requirements.txt          # Pinned Python package requirements
+├── requirements.txt          # Pinned runtime, dashboard & test dependencies
+└── requirements-dev.txt      # Optional Jupyter notebook execution dependencies
 ```
 
 ---

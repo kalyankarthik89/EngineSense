@@ -7,15 +7,15 @@
 ## 1. Reproducible Training Pipeline & CLI
 
 - **CLI Command:** `python -m src.train`
-- **Configurations:** [config/pipeline_config.yaml](file:///Users/kalyankarthik/Desktop/EngineSense/config/pipeline_config.yaml), [config/model_config.yaml](file:///Users/kalyankarthik/Desktop/EngineSense/config/model_config.yaml)
+- **Configurations:** [config/pipeline_config.yaml](config/pipeline_config.yaml), [config/model_config.yaml](config/model_config.yaml)
 - **Total End-to-End Runtime (27 CV Experiments + Refit + Held-Out Eval + 10 Figures):** `426.51s` on Apple Silicon MacBook Air (`arm64`)
-- **Strict Test Isolation:** Official `test_FD001.txt` and `RUL_FD001.txt` were never loaded or accessed during Phase 3 (`official_test_used: false` in [models/model_metadata.json](file:///Users/kalyankarthik/Desktop/EngineSense/models/model_metadata.json)).
+- **Strict Test Isolation:** Official `test_FD001.txt` and `RUL_FD001.txt` were never loaded or accessed during Phase 3 (`official_test_used: false` in [models/model_metadata.json](models/model_metadata.json)).
 
 ---
 
 ## 2. Cross-Validation Protocol & Evaluation Formulas
 
-All candidate models and ablations were evaluated exclusively within the `80`-engine fitting partition using the `5` disjoint `GroupKFold` folds saved in [data/processed/split_metadata.json](file:///Users/kalyankarthik/Desktop/EngineSense/data/processed/split_metadata.json) (`64` fitting engines vs. `16` fold-validation engines per fold). Inside every fold:
+All candidate models and ablations were evaluated exclusively within the `80`-engine fitting partition using the `5` disjoint `GroupKFold` folds saved in [data/processed/split_metadata.json](data/processed/split_metadata.json) (`64` fitting engines vs. `16` fold-validation engines per fold). Inside every fold:
 1. `TrainFittedSensorSelector`, `SimpleImputer`, and (when required) `StandardScaler` were fitted **only** on that fold's `64` fitting engines.
 2. Each fold-validation engine was truncated at a single deterministic pre-failure cutoff (`seed = 42 + fold_idx`), generating `80` identical out-of-fold endpoints across every experiment.
 3. Predictions were post-processed consistently with non-negative clipping ($\widehat{\text{RUL}} = \max(\widehat{\text{RUL}}_{\text{raw\_pred}}, 0)$) and evaluated against `RUL_raw` endpoints.
@@ -99,5 +99,5 @@ Piecewise capping at `125` cycles dramatically improved every model family on **
 ## 6. Model Interpretation & Remaining Limitations
 
 - **Top Permutation Importance Sources (Descriptive):** `cycle` (`17.08%`), `s4_T50` (`15.28%`), `s11_Ps30` (`11.30%`), `s2_T24` (`10.21%`), and `s15_BPR` (`8.65%`), with `5`- and `10`-cycle rolling means dominating top individual features (`s4_T50_roll_mean_5`, `s11_Ps30_roll_mean_5`, `s2_T24_roll_mean_10`). Feature importance indicates predictive association within the model, not physical causality.
-- **Saved Development Artifact:** [models/selected_model.joblib](file:///Users/kalyankarthik/Desktop/EngineSense/models/selected_model.joblib) + [models/model_metadata.json](file:///Users/kalyankarthik/Desktop/EngineSense/models/model_metadata.json) (fitted on `80` engines only; reload-verified to `1e-12` tolerance).
+- **Saved Development Artifact:** [models/selected_model.joblib](models/selected_model.joblib) + [models/model_metadata.json](models/model_metadata.json) (fitted on `80` engines only; reload-verified to `1e-12` tolerance).
 - **Limitations:** Small `20`-engine holdout sample size (single outlier Engine `81` with `RUL_raw=148` clipped by the `125` cap produces `-59.42` error and `95.60` NASA penalty), mild `+7.10`-cycle late-prediction bias on held-out endpoints, and `FD001` single-regime simulation scope.

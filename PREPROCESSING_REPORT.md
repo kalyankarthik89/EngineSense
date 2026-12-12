@@ -6,17 +6,17 @@
 
 ## 1. Configuration & Reproducibility
 
-All pipeline parameters are centralized in [config/pipeline_config.yaml](file:///Users/kalyankarthik/Desktop/EngineSense/config/pipeline_config.yaml) and loaded via [src/config.py](file:///Users/kalyankarthik/Desktop/EngineSense/src/config.py):
+All pipeline parameters are centralized in [config/pipeline_config.yaml](config/pipeline_config.yaml) and loaded via [src/config.py](src/config.py):
 
 - **Global / Split / Cutoff Random Seed:** `42`
-- **Split Metadata Artifact:** [data/processed/split_metadata.json](file:///Users/kalyankarthik/Desktop/EngineSense/data/processed/split_metadata.json)
-- **Canonical Schema:** [src/schema.py](file:///Users/kalyankarthik/Desktop/EngineSense/src/schema.py) (`26` columns: `engine_id`, `cycle`, `op_setting_1..3`, `s1_T2..s21_W32`)
+- **Split Metadata Artifact:** [data/processed/split_metadata.json](data/processed/split_metadata.json)
+- **Canonical Schema:** [src/schema.py](src/schema.py) (`26` columns: `engine_id`, `cycle`, `op_setting_1..3`, `s1_T2..s21_W32`)
 
 ---
 
 ## 2. Dataset Splits & Group Cross-Validation
 
-Using `GroupShuffleSplit` on `engine_id` (`val_size = 0.20`, `random_seed = 42`) applied **exclusively to `train_FD001.txt`** via [src/splitting.py](file:///Users/kalyankarthik/Desktop/EngineSense/src/splitting.py):
+Using `GroupShuffleSplit` on `engine_id` (`val_size = 0.20`, `random_seed = 42`) applied **exclusively to `train_FD001.txt`** via [src/splitting.py](src/splitting.py):
 
 | Partition | Engines | Rows | Mean Cycles / Engine | `RUL_raw` Range (Mean) | `RUL_capped` Range (Mean) |
 | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -32,7 +32,7 @@ Using `GroupShuffleSplit` on `engine_id` (`val_size = 0.20`, `random_seed = 42`)
 
 ## 3. RUL Target Engineering
 
-Implemented in [src/targets.py](file:///Users/kalyankarthik/Desktop/EngineSense/src/targets.py):
+Implemented in [src/targets.py](src/targets.py):
 
 - **Raw RUL (`RUL_raw`):**
   $$\text{RUL}_{\text{raw}}(e, t) = \max_{t' \in \text{cycles}(e)} t' - t$$
@@ -45,7 +45,7 @@ Both targets are retained side-by-side (`RUL_raw` and `RUL_capped`) so Phase 4 c
 
 ## 4. Train-Fitted Sensor Selection Rules
 
-Implemented via `TrainFittedSensorSelector` in [src/preprocessing.py](file:///Users/kalyankarthik/Desktop/EngineSense/src/preprocessing.py), fitted **strictly on the 80 training engines** (and designed to be re-fitted independently inside each `GroupKFold` training fold):
+Implemented via `TrainFittedSensorSelector` in [src/preprocessing.py](src/preprocessing.py), fitted **strictly on the 80 training engines** (and designed to be re-fitted independently inside each `GroupKFold` training fold):
 
 - **Excluded Strictly Constant Sensors (`6` channels, `nunique = 1` or `std <= 1e-12` on train):**
   - `s1_T2` (`std = 0.000e+00`)
@@ -66,7 +66,7 @@ Implemented via `TrainFittedSensorSelector` in [src/preprocessing.py](file:///Us
 
 ## 5. Causal Time-Series Feature Engineering & Missing-Value Handling
 
-Implemented in [src/features.py](file:///Users/kalyankarthik/Desktop/EngineSense/src/features.py). Every operation sorts rows by `["engine_id", "cycle"]` and groups strictly by `engine_id` before transforming:
+Implemented in [src/features.py](src/features.py). Every operation sorts rows by `["engine_id", "cycle"]` and groups strictly by `engine_id` before transforming:
 
 ### Engineered Features per Selected Sensor (`12` features / sensor)
 1. **Current value (1):** $x_t$
@@ -91,7 +91,7 @@ Implemented in [src/features.py](file:///Users/kalyankarthik/Desktop/EngineSense
 
 ## 6. Preprocessing Pipeline & Leakage Prevention
 
-`CausalPreprocessingPipeline` ([src/preprocessing.py](file:///Users/kalyankarthik/Desktop/EngineSense/src/preprocessing.py)) encapsulates:
+`CausalPreprocessingPipeline` ([src/preprocessing.py](src/preprocessing.py)) encapsulates:
 1. Explicit stripping of any target columns (`RUL`, `RUL_raw`, `RUL_capped`, `true_rul`).
 2. `TrainFittedSensorSelector` fitted exclusively on the fitting partition.
 3. Causal feature generation via `build_causal_features` with deterministic column ordering (`feature_names_out_`).
@@ -102,7 +102,7 @@ Implemented in [src/features.py](file:///Users/kalyankarthik/Desktop/EngineSense
 
 ## 7. Endpoint Validation Cutoff Methodology
 
-Implemented in [src/validation_protocol.py](file:///Users/kalyankarthik/Desktop/EngineSense/src/validation_protocol.py):
+Implemented in [src/validation_protocol.py](src/validation_protocol.py):
 
 - **Primary Endpoint Protocol (20 endpoints, 1 per held-out validation engine):**
   - Samples one deterministic cutoff cycle per validation engine (`seed = 42`, fraction $\in [0.35, 0.85]$, constrained to `cutoff >= 25` and `remaining >= 5`) without inspecting `test_FD001.txt` or `RUL_FD001.txt`.
@@ -116,10 +116,10 @@ Implemented in [src/validation_protocol.py](file:///Users/kalyankarthik/Desktop/
 
 ## 8. Verification Summary
 
-- **Automated Test Suite (`pytest -v`):** **17 passed, 0 failed** across [tests/test_data_and_targets.py](file:///Users/kalyankarthik/Desktop/EngineSense/tests/test_data_and_targets.py), [tests/test_splitting_and_protocol.py](file:///Users/kalyankarthik/Desktop/EngineSense/tests/test_splitting_and_protocol.py), and [tests/test_features_and_preprocessing.py](file:///Users/kalyankarthik/Desktop/EngineSense/tests/test_features_and_preprocessing.py) (including explicit future-perturbation causality tests).
+- **Automated Test Suite (`pytest -v`):** **17 passed, 0 failed** across [tests/test_data_and_targets.py](tests/test_data_and_targets.py), [tests/test_splitting_and_protocol.py](tests/test_splitting_and_protocol.py), and [tests/test_features_and_preprocessing.py](tests/test_features_and_preprocessing.py) (including explicit future-perturbation causality tests).
 - **Preparation Script (`python -m src.prepare_data`):** Executed cleanly with exact feature dimensions `(16561, 181)` train / `(4070, 181)` full val / `(20, 181)` validation endpoints.
-- **Notebook 02 ([notebooks/02_preprocessing_and_feature_engineering.ipynb](file:///Users/kalyankarthik/Desktop/EngineSense/notebooks/02_preprocessing_and_feature_engineering.ipynb)):** All `10` code cells (`17` total cells) executed sequentially with `0` errors.
+- **Notebook 02 ([notebooks/02_preprocessing_and_feature_engineering.ipynb](notebooks/02_preprocessing_and_feature_engineering.ipynb)):** All `10` code cells (`17` total cells) executed sequentially with `0` errors.
 - **Generated Visualizations:**
-  - [06_rul_raw_vs_capped_and_splits.png](file:///Users/kalyankarthik/Desktop/EngineSense/reports/figures/06_rul_raw_vs_capped_and_splits.png)
-  - [07_causal_rolling_and_slope_features.png](file:///Users/kalyankarthik/Desktop/EngineSense/reports/figures/07_causal_rolling_and_slope_features.png)
-  - [08_validation_cutoff_protocol.png](file:///Users/kalyankarthik/Desktop/EngineSense/reports/figures/08_validation_cutoff_protocol.png)
+  - [06_rul_raw_vs_capped_and_splits.png](reports/figures/06_rul_raw_vs_capped_and_splits.png)
+  - [07_causal_rolling_and_slope_features.png](reports/figures/07_causal_rolling_and_slope_features.png)
+  - [08_validation_cutoff_protocol.png](reports/figures/08_validation_cutoff_protocol.png)

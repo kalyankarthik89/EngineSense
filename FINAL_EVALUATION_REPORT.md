@@ -13,8 +13,8 @@ Following Phase 3 grouped cross-validation selection (frozen prior to touching a
 - **Training Target:** `RUL_capped` (`cap = 125` cycles); **Evaluation Reference:** uncapped official `RUL_FD001.txt`
 - **Features (`181` total, unscaled):** `cycle` + `15` train-selected sensors (`s2_T24`, `s3_T30`, `s4_T50`, `s6_P15`, `s7_P30`, `s8_Nf`, `s9_Nc`, `s11_Ps30`, `s12_phi`, `s13_NRf`, `s14_NRc`, `s15_BPR`, `s17_htBleed`, `s20_W31`, `s21_W32`) × `12` causal features (`current`, trailing rolling `mean` & `std` for `w ∈ {5, 10, 20}`, causal `lag_1`, `lag_5`, `diff_1`, `diff_5`, and `10`-cycle causal rolling OLS `slope`). The `6` constant sensors (`s1_T2`, `s5_P2`, `s10_epr`, `s16_farB`, `s18_Nf_dmd`, `s19_PCNfR_dmd`) were excluded by `TrainFittedSensorSelector`.
 - **Postprocessing:** Predictions clipped at `>= 0.0` cycles across the final model and both baselines.
-- **Development Artifact Preserved:** [models/selected_model.joblib](file:///Users/kalyankarthik/Desktop/EngineSense/models/selected_model.joblib) (`80`-engine CV model) remains untouched.
-- **Final Artifact:** [models/final_model.joblib](file:///Users/kalyankarthik/Desktop/EngineSense/models/final_model.joblib) (`SHA-256: 4a7e189bc6e566d15093877f6b54c2f84be3b94fcad21f1c742f397afdccfaee`) and [models/final_model_metadata.json](file:///Users/kalyankarthik/Desktop/EngineSense/models/final_model_metadata.json).
+- **Development Artifact Preserved:** [models/selected_model.joblib](models/selected_model.joblib) (`80`-engine CV model) remains untouched.
+- **Final Artifact:** [models/final_model.joblib](models/final_model.joblib) (`SHA-256: 4a7e189bc6e566d15093877f6b54c2f84be3b94fcad21f1c742f397afdccfaee`) and [models/final_model_metadata.json](models/final_model_metadata.json).
 
 ### Recreating Final Artifacts from Raw Data
 ```bash

@@ -60,12 +60,12 @@ Verified live in headless Chromium at **1440×900 (desktop)** and **390×844 (mo
 - Tested Methodology disclaimers & architecture diagram, plus collapsed-sidebar Mobile Overview (`390×844`).
 
 **Saved Screenshots (`docs/screenshots/`):**
-- [fleet-overview.png](file:///Users/kalyankarthik/Desktop/EngineSense/docs/screenshots/fleet-overview.png)
-- [engine-analysis.png](file:///Users/kalyankarthik/Desktop/EngineSense/docs/screenshots/engine-analysis.png)
-- [sensor-analytics.png](file:///Users/kalyankarthik/Desktop/EngineSense/docs/screenshots/sensor-analytics.png)
-- [model-evaluation.png](file:///Users/kalyankarthik/Desktop/EngineSense/docs/screenshots/model-evaluation.png)
-- [batch-prediction.png](file:///Users/kalyankarthik/Desktop/EngineSense/docs/screenshots/batch-prediction.png)
-- [mobile-overview.png](file:///Users/kalyankarthik/Desktop/EngineSense/docs/screenshots/mobile-overview.png)
+- [fleet-overview.png](docs/screenshots/fleet-overview.png)
+- [engine-analysis.png](docs/screenshots/engine-analysis.png)
+- [sensor-analytics.png](docs/screenshots/sensor-analytics.png)
+- [model-evaluation.png](docs/screenshots/model-evaluation.png)
+- [batch-prediction.png](docs/screenshots/batch-prediction.png)
+- [mobile-overview.png](docs/screenshots/mobile-overview.png)
 
 ---
 

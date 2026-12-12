@@ -29,7 +29,7 @@ Each `.txt` trajectory file is whitespace-delimited with 26 numeric columns (2 `
 | `test_FD001.txt` | 13,096 | 26 | 100 (IDs `1..100`) | 0 | 0 | 0 |
 | `RUL_FD001.txt` | 100 | 1 | 100 (aligned `1..100`) | 0 | — | — |
 
-Canonical schema definitions are centralized in [src/schema.py](file:///Users/kalyankarthik/Desktop/EngineSense/src/schema.py), mapping columns `1..26` to `engine_id`, `cycle`, `op_setting_1..3`, and `s1_T2..s21_W32` per Table 2 of Saxena et al. (2008).
+Canonical schema definitions are centralized in [src/schema.py](src/schema.py), mapping columns `1..26` to `engine_id`, `cycle`, `op_setting_1..3`, and `s1_T2..s21_W32` per Table 2 of Saxena et al. (2008).
 
 ---
 
@@ -84,10 +84,10 @@ Per strict leakage-prevention rules, all channel statistics and constant/near-co
 
 ## 5. Generated Exploratory Artifacts
 
-- Notebook: [notebooks/01_dataset_exploration.ipynb](file:///Users/kalyankarthik/Desktop/EngineSense/notebooks/01_dataset_exploration.ipynb) (18 cells, 9 code cells executed sequentially with 0 errors)
+- Notebook: [notebooks/01_dataset_exploration.ipynb](notebooks/01_dataset_exploration.ipynb) (18 cells, 9 code cells executed sequentially with 0 errors)
 - Figures:
-  - [01_engine_lifetimes_and_test_truncation.png](file:///Users/kalyankarthik/Desktop/EngineSense/reports/figures/01_engine_lifetimes_and_test_truncation.png)
-  - [02_train_sensor_distributions.png](file:///Users/kalyankarthik/Desktop/EngineSense/reports/figures/02_train_sensor_distributions.png)
-  - [03_train_sensor_correlation_heatmap.png](file:///Users/kalyankarthik/Desktop/EngineSense/reports/figures/03_train_sensor_correlation_heatmap.png)
-  - [04_representative_sensor_trends.png](file:///Users/kalyankarthik/Desktop/EngineSense/reports/figures/04_representative_sensor_trends.png)
-  - [05_constant_and_near_constant_sensors.png](file:///Users/kalyankarthik/Desktop/EngineSense/reports/figures/05_constant_and_near_constant_sensors.png)
+  - [01_engine_lifetimes_and_test_truncation.png](reports/figures/01_engine_lifetimes_and_test_truncation.png)
+  - [02_train_sensor_distributions.png](reports/figures/02_train_sensor_distributions.png)
+  - [03_train_sensor_correlation_heatmap.png](reports/figures/03_train_sensor_correlation_heatmap.png)
+  - [04_representative_sensor_trends.png](reports/figures/04_representative_sensor_trends.png)
+  - [05_constant_and_near_constant_sensors.png](reports/figures/05_constant_and_near_constant_sensors.png)

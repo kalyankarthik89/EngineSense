@@ -70,7 +70,12 @@ This roadmap defines the phased engineering delivery plan for **EngineSense — 
 
 ---
 
-## Phase 6: Final Release Polish, Optional MATLAB Diagnostics & GitHub Publishing
+## Phase 6: Final QA, Reproducibility, GitHub CI & Release Preparation *(Completed)*
 
-- [ ] Review repository cleanliness, commit Phases 3–5 changes, and publish to GitHub with release verification
+- [x] Audit repository files, commit history, `.gitignore`, secrets, and symlink cleanup (`13d4bf1`)
+- [x] Implement checksum-verified NASA downloader (`scripts/download_dataset.py`) and one-command `Makefile`
+- [x] Configure two-stage GitHub Actions CI (`.github/workflows/ci.yml`) and release tests (`tests/test_release_and_dataset_script.py`)
+- [x] Verify full fresh-clone installation, data download, frozen model recreation, batch CLI, and 39-test `pytest` suite
+- [x] Author `MODEL_CARD.md`, `DEMO_SCRIPT.md`, `INTERVIEW_GUIDE.md`, `RELEASE_REPORT.md`, and polished `README.md`
+- [ ] User action: push final release commit to GitHub and verify remote CI execution
 - [ ] *(Optional, if MATLAB access is available)* Add and verify MATLAB analytical script(s) for sensor trend / degradation diagnostics

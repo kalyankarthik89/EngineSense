@@ -46,3 +46,6 @@ models/*.onnx
 # Logs
 *.log
 logs/
+
+# Local AI agent configuration
+.agents/

@@ -1,0 +1,48 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments & Conda
+.venv/
+venv/
+ENV/
+env/
+.conda/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS / Editor files
+.DS_Store
+.AppleDouble
+.LSOverride
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment variables & secrets
+.env
+.env.*
+
+# Data files (raw & processed datasets kept local; schema and reports tracked)
+data/raw/*.txt
+data/raw/*.zip
+data/processed/*.csv
+data/processed/*.parquet
+
+# Trained model binaries
+models/*.joblib
+models/*.pkl
+models/*.onnx
+
+# Logs
+*.log
+logs/

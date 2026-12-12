@@ -1,0 +1,47 @@
+# EngineSense — Reproducible Phase 2+ Pipeline Configuration
+
+project:
+  name: "EngineSense"
+  dataset: "NASA C-MAPSS FD001"
+  random_seed: 42
+
+paths:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  models_dir: "models"
+  reports_dir: "reports"
+  figures_dir: "reports/figures"
+  split_metadata_file: "data/processed/split_metadata.json"
+
+targets:
+  raw_col: "RUL_raw"
+  capped_col: "RUL_capped"
+  default_cap: 125
+
+splitting:
+  val_size: 0.20
+  n_cv_folds: 5
+  random_seed: 42
+
+sensor_selection:
+  include_cycle: true
+  include_op_settings: false
+  constant_std_tol: 1.0e-12
+  near_constant_nunique_tol: null  # Set to 2 in ablation experiments to drop s6_P15
+
+features:
+  rolling_windows: [5, 10, 20]
+  rolling_stats: ["mean", "std"]
+  lags: [1, 5]
+  diffs: [1, 5]
+  include_slope: true
+  slope_window: 10
+  early_cycle_strategy: "causal_initial_clamp"
+
+validation_protocol:
+  primary_cutoff_seed: 42
+  min_cutoff_cycle: 25
+  min_remaining_cycles: 5
+  cutoff_frac_low: 0.35
+  cutoff_frac_high: 0.85
+  multi_cutoff_fractions: [0.25, 0.50, 0.75, 0.90]

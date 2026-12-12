@@ -1,0 +1,123 @@
+# EngineSense — System Architecture
+
+> **Domain Disclaimer:** EngineSense is developed and validated on the **NASA C-MAPSS (Commercial Modular Aero-Propulsion System Simulation) FD001** dataset, which represents **simulated turbofan engine run-to-failure degradation** under sea-level operating conditions and a single fault mode (High-Pressure Compressor degradation). It does **not** contain proprietary Rolls-Royce diesel engine, marine, or emission-reduction equipment telemetry. However, the prognostics methodology—causal time-series feature engineering, engine-level validation splitting, RUL modeling, and condition monitoring—transfers directly to industrial rotating and reciprocating machinery.
+
+---
+
+## 1. Architectural Goals
+
+1. **Zero Data Leakage:** Enforce strict temporal and entity boundaries from raw ingestion through final evaluation.
+2. **Reproducibility:** Pin environment dependencies, fix random seeds across splits and estimators, and record dataset provenance.
+3. **Interpretability & Simplicity:** Favor well-understood classical tabular/time-series models (Linear/Ridge baseline, Random Forest, Gradient Boosting) over unnecessary deep learning.
+4. **Modularity & Testability:** Separate exploratory notebooks from production-style Python modules under `src/` covered by `pytest` unit tests.
+5. **Operational Readiness:** Support both offline model evaluation and automated batch scoring / interactive monitoring via Streamlit.
+
+---
+
+## 2. Repository Structure
+
+```text
+EngineSense/
+├── app/                      # Streamlit monitoring & batch prediction UI (Phase 4/5)
+├── config/                   # Machine-readable pipeline configuration (pipeline_config.yaml)
+├── data/
+│   ├── raw/                  # Immutable NASA C-MAPSS FD001 text files + provenance
+│   └── processed/            # Reproducible split metadata (split_metadata.json)
+├── models/                   # Serialized trained pipelines & metadata
+├── notebooks/                # Exploratory and preprocessing Jupyter notebooks
+├── reports/
+│   └── figures/              # Generated exploratory and diagnostic charts
+├── src/                      # Reusable, tested Python package modules
+│   ├── schema.py             # Canonical 26-column FD001 schema & sensor metadata
+│   ├── config.py             # YAML configuration loader & root path resolver
+│   ├── data_loader.py        # Validated C-MAPSS trajectory & RUL loaders
+│   ├── validation.py         # Data integrity, continuity & RUL alignment checks
+│   ├── targets.py            # Raw & piecewise-capped RUL target computation
+│   ├── splitting.py          # Engine-level GroupShuffleSplit & GroupKFold utilities
+│   ├── validation_protocol.py# Deterministic pre-failure endpoint cutoff protocol
+│   ├── features.py           # Strictly causal rolling, lag, diff & slope features
+│   ├── preprocessing.py      # Train-fitted sensor selector, imputer & scaler pipeline
+│   └── prepare_data.py       # End-to-end Phase 2 preparation verification script
+├── tests/                    # Automated pytest unit & causality tests
+├── ARCHITECTURE.md           # System design and leakage-prevention specification
+├── DATASET_REPORT.md         # Empirical findings from FD001 exploration
+├── PREPROCESSING_REPORT.md   # Phase 2 feature engineering & split documentation
+├── ROADMAP.md                # Phased project execution plan
+├── environment.yml           # Conda environment specification
+└── requirements.txt          # Pinned Python package requirements
+```
+
+---
+
+## 3. End-to-End Pipeline Data Flow
+
+```text
+[Raw FD001 Files]
+  ├── train_FD001.txt  (run-to-failure trajectories)
+  ├── test_FD001.txt   (truncated trajectories)
+  └── RUL_FD001.txt    (remaining cycles after last test cycle)
+         │
+         ▼
+1. Ingestion & Schema Validation (src/)
+   - Assign 26 documented column names (engine_id, cycle, 3 settings, 21 sensors)
+   - Verify data types, monotonic cycle ordering per engine, no duplicates/NaNs
+         │
+         ▼
+2. RUL Target Computation (Training Set Only for Selection)
+   - RUL(t) = max_cycle(engine_id) - cycle(t)
+   - Optional piecewise-linear RUL capping (e.g., upper cap at 125–130 cycles)
+     to reflect constant healthy baseline prior to fault onset (evaluated in Phase 2+)
+         │
+         ▼
+3. Engine-Level Train / Validation Split (Group Split)
+   - Split strictly by `engine_id` (e.g., GroupShuffleSplit / GroupKFold)
+   - Never random row-level splitting (prevents same-engine trajectory leakage)
+   - Keep `test_FD001.txt` completely isolated during feature selection & tuning
+         │
+         ▼
+4. Causal Time-Series Feature Engineering (src/features.py)
+   - Computed strictly within each `engine_id` ordered ascending by `cycle`
+   - Only current and historical measurements used (t, t-1, ..., t-w+1)
+   - Rolling mean & std (w=5, 10, 20), lags (1, 5), diffs (1, 5), OLS slope (w=10)
+   - Early-cycle lags clamped to engine's own cycle=1 reading (`causal_initial_clamp`)
+         │
+         ▼
+5. Leakage-Safe Preprocessing (src/preprocessing.py)
+   - TrainFittedSensorSelector fit ONLY on fitting fold (drops constant sensors;
+     supports configurable ablation for near-constant discrete sensor s6_P15)
+   - Train-fitted median SimpleImputer + optional StandardScaler (scaled for linear
+     models, unscaled for tree ensembles) with deterministic feature ordering
+         │
+         ▼
+6. Model Training, Comparison & Endpoint Validation (Phase 3)
+   - Baseline: Linear / Ridge Regression (plus cycle-only baseline comparison)
+   - Non-linear ensembles: Random Forest, Gradient Boosting
+   - Metrics: MAE, RMSE, R² on 5-fold GroupKFold & held-out endpoint cutoffs
+   - Feature importance & residual error analysis across degradation stages
+         │
+         ▼
+7. Final Evaluation, Batch Scoring & Dashboard
+   - Evaluate final selected pipeline once on `test_FD001.txt` vs `RUL_FD001.txt`
+   - Batch inference CLI/module + Streamlit dashboard for fleet health & engine drill-down
+```
+
+---
+
+## 4. Leakage-Prevention Guardrails
+
+| Risk | Mitigation in EngineSense |
+| :--- | :--- |
+| **Trajectory Leakage** | Splitting rows randomly puts cycle 100 in train and cycle 101 of the same engine in validation. **Rule:** Always split by `engine_id`. |
+| **Look-Ahead Feature Leakage** | Centered rolling windows or backward shifts (`shift(-1)`) leak future wear into earlier cycles. **Rule:** All rolling/lag features use strictly causal windows (`center=False`, positive lag shifts). |
+| **Preprocessing / Selection Leakage** | Dropping constant sensors or fitting scalers on the full dataset leaks validation/test statistics. **Rule:** Fit all selectors and scalers inside the training split only. |
+| **Test-Set Contamination** | Tuning hyperparameters or selecting features using `test_FD001.txt` invalidates generalization estimates. **Rule:** `test_FD001.txt` is reserved exclusively for final one-shot evaluation. |
+| **Target Leakage at Inference** | At prediction time, only sensor readings up to the current observed cycle are available (never `max_cycle` of an active engine). **Rule:** Feature pipeline requires only historical inputs up to `t`. |
+
+---
+
+## 5. Technology Stack & Constraints
+
+- **Runtime:** Python 3.11 in an isolated Conda environment (`enginesense`) on Apple Silicon (`arm64`).
+- **Core Libraries:** `numpy`, `pandas`, `scipy`, `scikit-learn`, `matplotlib`, `seaborn`, `joblib`, `streamlit`, `pytest`.
+- **Modeling Philosophy:** Prioritize interpretable, fast-training tabular/time-series models and domain-grounded feature engineering over deep neural networks.
+- **Optional MATLAB Extension:** MATLAB analytical helper functions (e.g., signal smoothing or trend diagnostics) may be added in a later phase only if a licensed MATLAB runtime is available to execute and verify them directly.

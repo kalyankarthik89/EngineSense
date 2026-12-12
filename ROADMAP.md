@@ -59,9 +59,18 @@ This roadmap defines the phased engineering delivery plan for **EngineSense — 
 
 ---
 
-## Phase 5: Streamlit Dashboard & Portfolio Polish
+## Phase 5: Streamlit Dashboard, Application Testing & Portfolio Presentation *(Completed)*
 
-- [ ] Build interactive Streamlit dashboard (`app/streamlit_app.py`) for fleet health overview, engine sensor trajectory inspection, and batch CSV/TXT scoring
-- [ ] Add dashboard integration/smoke tests
-- [ ] Author interview-ready `README.md` with architecture diagram, key metrics, usage instructions, and domain/safety disclaimers
+- [x] Build interactive 6-page Streamlit dashboard (`app/streamlit_app.py`, `app/views/`, `app/data_service.py`, `app/charts.py`, `app/components.py`)
+- [x] Add dashboard unit, causal replay, upload validation, missing-artifact, and `AppTest` smoke tests (`tests/test_dashboard.py`)
+- [x] Verify live desktop (`1440×900`) and mobile (`390×844`) rendering, uploads, and downloads in Chromium and capture `docs/screenshots/*.png`
+- [x] Author `DASHBOARD_REPORT.md` and initial `README.md` with architecture, measured results, screenshots, and disclaimers
+
+**Exit Criteria:** All 36 `pytest` checks pass, live browser QA verified with zero console/runtime errors, and clean portfolio screenshots committed locally.
+
+---
+
+## Phase 6: Final Release Polish, Optional MATLAB Diagnostics & GitHub Publishing
+
+- [ ] Review repository cleanliness, commit Phases 3–5 changes, and publish to GitHub with release verification
 - [ ] *(Optional, if MATLAB access is available)* Add and verify MATLAB analytical script(s) for sensor trend / degradation diagnostics

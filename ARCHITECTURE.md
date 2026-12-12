@@ -18,11 +18,18 @@
 
 ```text
 EngineSense/
-├── app/                      # Streamlit monitoring & batch prediction UI (Phase 5)
+├── .streamlit/               # Streamlit navy/slate theme & minimal toolbar config
+├── app/                      # Streamlit monitoring & batch prediction UI
+│   ├── streamlit_app.py      # Main multipage dashboard entrypoint
+│   ├── components.py         # Industrial KPI cards, CSS & disclaimer banners
+│   ├── data_service.py       # Cached artifact/report loaders, replay & upload checks
+│   ├── charts.py             # Interactive Altair charts
+│   └── views/                # 6 modular page views (Fleet, Engine, Sensor, Eval, Batch, Info)
 ├── config/                   # Pipeline & model configs (pipeline_config.yaml, model_config.yaml)
 ├── data/
 │   ├── raw/                  # Immutable NASA C-MAPSS FD001 text files + provenance
 │   └── processed/            # Reproducible split metadata (split_metadata.json)
+├── docs/screenshots/         # Portfolio dashboard screenshots (desktop & mobile)
 ├── models/                   # Development (80-eng) & final (100-eng) artifacts + metadata
 ├── notebooks/                # Exploratory, preprocessing, modeling & evaluation notebooks
 ├── reports/
@@ -46,12 +53,14 @@ EngineSense/
 │   ├── final_train.py        # Final 100-engine refit of frozen model & baselines
 │   ├── final_evaluate.py     # One-shot official test evaluation & Phase 4 charts
 │   └── predict.py            # Trusted inference module, health tiers & batch CLI
-├── tests/                    # Automated pytest unit, causality, modeling & inference tests
+├── tests/                    # Automated pytest unit, causality, modeling, inference & UI tests
 ├── ARCHITECTURE.md           # System design and leakage-prevention specification
+├── DASHBOARD_REPORT.md       # Phase 5 Streamlit dashboard & browser QA report
 ├── DATASET_REPORT.md         # Empirical findings from FD001 exploration
 ├── FINAL_EVALUATION_REPORT.md# Phase 4 official test evaluation & inference report
 ├── MODEL_TRAINING_REPORT.md  # Phase 3 CV, ablations & held-out validation report
 ├── PREPROCESSING_REPORT.md   # Phase 2 feature engineering & split documentation
+├── README.md                 # Portfolio overview, metrics, screenshots & setup guide
 ├── ROADMAP.md                # Phased project execution plan
 ├── environment.yml           # Conda environment specification
 └── requirements.txt          # Pinned Python package requirements
@@ -114,8 +123,10 @@ EngineSense/
      trusted artifact loading and demonstration health-status thresholds
          │
          ▼
-8. Interactive Dashboard & Portfolio Polish (Phase 5)
-   - Streamlit dashboard for fleet health overview & engine trajectory inspection
+8. Interactive Dashboard & Portfolio Presentation (app/streamlit_app.py)
+   - 6-page industrial Streamlit UI (Fleet Overview, Engine Replay, Sensor Analytics,
+     Model Evaluation, Batch Prediction Upload, Methodology & Disclosures)
+   - Reuses src/predict.py & cached reports without retraining on startup
 ```
 
 ---
